@@ -1,0 +1,17 @@
+{
+  "name": "data-clinic",
+  "version": "0.1.0",
+  "description": "Local JSONL dataset quality checks",
+  "type": "module",
+  "bin": {
+    "dataclinic": "./src/cli.js"
+  },
+  "engines": {
+    "node": ">=22.20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/cli.js"
+  },
+  "license": "MIT"
+}

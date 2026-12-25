@@ -1,0 +1,3 @@
+{"text":"A small example","split":"train","label":"positive"}
+{"text":"a small example","split":"test","label":"positive"}
+{"text":"Another example","split":"train","label":"neutral"}

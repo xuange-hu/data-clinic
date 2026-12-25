@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+const cli=fileURLToPath(new URL('../src/cli.js',import.meta.url));
+function fixture(t){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'data-clinic-cli-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  return dir;
+}
+function run(args){return spawnSync(process.execPath,[cli,...args],{encoding:'utf8'});}
+
+test('writes JSON and HTML findings without exposing matched values',t=>{
+  const dir=fixture(t),input=path.join(dir,'data.jsonl'),html=path.join(dir,'report.html');
+  const email='private.person@example.test';
+  const token='ghp_'+'x'.repeat(32);
+  fs.writeFileSync(input,JSON.stringify({completion:email,metadata:{credential:token}}));
+  const result=run(['scan',input,'--html',html]);
+  assert.equal(result.status,1,result.stderr);
+  const report=JSON.parse(result.stdout);
+  assert.ok(report.issues.some(issue=>issue.code==='possible-email'));
+  assert.ok(report.issues.some(issue=>issue.code==='possible-credential'));
+  assert.ok(fs.readFileSync(html,'utf8').includes('possible-credential'));
+  assert.equal(result.stdout.includes(email),false);
+  assert.equal(result.stdout.includes(token),false);
+  const htmlText=fs.readFileSync(html,'utf8');
+  assert.equal(htmlText.includes(email),false);
+  assert.equal(htmlText.includes(token),false);
+});
+
+test('returns success for a clean file and refuses to overwrite an HTML report',t=>{
+  const dir=fixture(t),input=path.join(dir,'clean.jsonl'),html=path.join(dir,'report.html');
+  fs.writeFileSync(input,JSON.stringify({text:'clean sample',split:'train',label:'ok'}));
+  const clean=run(['scan',input]);
+  assert.equal(clean.status,0,clean.stderr);
+  assert.equal(JSON.parse(clean.stdout).issueCount,0);
+  fs.writeFileSync(html,'keep this report');
+  const overwrite=run(['scan',input,'--html',html]);
+  assert.equal(overwrite.status,2);
+  assert.equal(fs.readFileSync(html,'utf8'),'keep this report');
+});
