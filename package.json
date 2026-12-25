@@ -13,5 +13,19 @@
     "test": "node --test",
     "start": "node src/cli.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "jsonl",
+    "dataset-quality",
+    "training-data",
+    "data-leakage",
+    "duplicate-detection",
+    "pii",
+    "cli",
+    "zero-dependency"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xuange-hu/data-clinic.git"
+  }
 }

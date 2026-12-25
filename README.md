@@ -1,5 +1,7 @@
 # DataClinic
 
+[![ci](https://github.com/xuange-hu/data-clinic/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xuange-hu/data-clinic/actions/workflows/ci.yml) [![v1](https://img.shields.io/badge/tag-v1-blue)](https://github.com/xuange-hu/data-clinic/releases/tag/v1) [![tests](https://img.shields.io/badge/tests-7%20passed-brightgreen)](https://github.com/xuange-hu/data-clinic/actions/workflows/ci.yml)
+
 Local JSONL quality checks for AI training and evaluation data. Reports contain line numbers and finding types, not source values. No network or model calls are made.
 
 ## Quick start
