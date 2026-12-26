@@ -44,6 +44,22 @@ test('returns success for a clean file and refuses to overwrite an HTML report',
   assert.equal(fs.readFileSync(html,'utf8'),'keep this report');
 });
 
+test('explains missing input, directories and existing HTML reports',t=>{
+  const dir=fixture(t),input=path.join(dir,'clean.jsonl'),html=path.join(dir,'report.html');
+  fs.writeFileSync(input,JSON.stringify({text:'clean sample',split:'train',label:'ok'}));
+  const missing=run(['scan',path.join(dir,'nope.jsonl')]);
+  assert.equal(missing.status,2);
+  assert.match(missing.stderr,/Input file not found: /);
+  const directory=run(['scan',dir]);
+  assert.equal(directory.status,2);
+  assert.match(directory.stderr,/Input is not a file: /);
+  fs.writeFileSync(html,'keep this report');
+  const overwrite=run(['scan',input,'--html',html]);
+  assert.equal(overwrite.status,2);
+  assert.match(overwrite.stderr,/HTML report already exists: /);
+  assert.equal(fs.readFileSync(html,'utf8'),'keep this report');
+});
+
 test('can make warning findings fail a CI command',t=>{
   const dir=fixture(t),input=path.join(dir,'warning.jsonl');
   fs.writeFileSync(input,JSON.stringify({text:'contact dev@example.test',split:'train'}));

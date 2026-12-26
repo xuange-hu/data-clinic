@@ -33,7 +33,11 @@ function main(args) {
     else options[key.slice(2)] = value;
     i+=2;
   }
-  if (fs.statSync(args[1]).size > 20_000_000) throw new Error('Input exceeds the 20 MB limit.');
+  let stat;
+  try { stat = fs.statSync(args[1]); } catch { throw new Error('Input file not found: ' + args[1]); }
+  if (!stat.isFile()) throw new Error('Input is not a file: ' + args[1]);
+  if (stat.size > 20_000_000) throw new Error('Input exceeds the 20 MB limit.');
+  if (html && fs.existsSync(html)) throw new Error('HTML report already exists: ' + html);
   const report = scanJsonl(fs.readFileSync(args[1], 'utf8'), options);
   if (html) fs.writeFileSync(html, htmlReport(report), {flag:'wx'});
   console.log(JSON.stringify(report, null, 2));
