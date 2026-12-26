@@ -17,23 +17,26 @@ function htmlReport(report) {
 }
 function main(args) {
   if (args.includes('--help') || !args.length) {
-    console.log('dataclinic scan <file.jsonl> [--text field] [--split field] [--label field] [--near 0.85] [--html new-file.html]');
+    console.log('dataclinic scan <file.jsonl> [--text field] [--split field] [--label field] [--near 0.85] [--html new-file.html] [--fail-on-warning]');
     return;
   }
   if (args[0] !== 'scan' || !args[1]) throw new Error('Expected: scan <file.jsonl>');
   const options = {};
-  let html;
-  for (let i = 2; i < args.length; i += 2) {
-    const key = args[i], value = args[i+1];
-    if (!['--text','--split','--label','--near','--html'].includes(key) || !value) throw new Error('Invalid option: ' + key);
+  let html, failOnWarning=false;
+  for (let i = 2; i < args.length;) {
+    const key=args[i];
+    if(key==='--fail-on-warning'){failOnWarning=true;i++;continue;}
+    const value=args[i+1];
+    if (!['--text','--split','--label','--near','--html'].includes(key) || !value || value.startsWith('--')) throw new Error('Invalid option: ' + key);
     if (key === '--html') html = value;
     else if (key === '--near') options.near=Number(value);
     else options[key.slice(2)] = value;
+    i+=2;
   }
   if (fs.statSync(args[1]).size > 20_000_000) throw new Error('Input exceeds the 20 MB limit.');
   const report = scanJsonl(fs.readFileSync(args[1], 'utf8'), options);
   if (html) fs.writeFileSync(html, htmlReport(report), {flag:'wx'});
   console.log(JSON.stringify(report, null, 2));
-  if (report.errors) process.exitCode = 1;
+  if (report.errors || (failOnWarning && report.issues.some(issue=>issue.severity==='warning'))) process.exitCode = 1;
 }
 try { main(process.argv.slice(2)); } catch (e) { console.error('dataclinic: ' + e.message); process.exitCode = 2; }

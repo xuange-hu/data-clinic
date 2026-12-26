@@ -20,7 +20,7 @@ npm test
 node src/cli.js scan examples/data.jsonl --html report.html
 ~~~
 
-The sample deliberately contains a train/test leakage, so this command writes the report and exits with code 1. JSON is printed to stdout. Exit codes are 0 when no errors are found, 1 when data errors are found, and 2 for invalid invocation or I/O errors. HTML output must be a new file.
+The sample deliberately contains a train/test leakage, so this command writes the report and exits with code 1. JSON is printed to stdout. Exit codes are 0 when no errors are found, 1 when data errors are found, and 2 for invalid invocation or I/O errors. Add `--fail-on-warning` to also return 1 for findings with warning severity. HTML output must be a new file.
 
 Each record defaults to fields named `text`, `split`, and `label`. Override them with `--text`, `--split`, and `--label`. Text is normalized for duplicate detection; duplicates across splits are reported as leakage. Approximate token overlap is reported as a warning; set `--near` to a value from 0 to 1, or 0 to disable it.
 

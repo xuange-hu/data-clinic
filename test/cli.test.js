@@ -43,3 +43,13 @@ test('returns success for a clean file and refuses to overwrite an HTML report',
   assert.equal(overwrite.status,2);
   assert.equal(fs.readFileSync(html,'utf8'),'keep this report');
 });
+
+test('can make warning findings fail a CI command',t=>{
+  const dir=fixture(t),input=path.join(dir,'warning.jsonl');
+  fs.writeFileSync(input,JSON.stringify({text:'contact dev@example.test',split:'train'}));
+  const defaultMode=run(['scan',input]);
+  assert.equal(defaultMode.status,0,defaultMode.stderr);
+  const strictMode=run(['scan',input,'--fail-on-warning']);
+  assert.equal(strictMode.status,1,strictMode.stderr);
+  assert.ok(JSON.parse(strictMode.stdout).issues.some(issue=>issue.severity==='warning'));
+});
